@@ -180,6 +180,46 @@
     });
   }
 
+  function nakayoshiSave(a, b) {
+    // なかよし島: counters only go up. Coins = earned - spent → keep the (earned, spent) PAIR with more coins,
+    // items likewise per item (got, used) pair with more left; dex / friendship / house = max, tools / clothes = OR;
+    // outfit / room layout / position come from the more recently updated save.
+    var x = json(a, {}), y = json(b, {});
+    var O = function (v) { return v && typeof v === 'object' && !Array.isArray(v) ? v : {}; };
+    x = O(x); y = O(y);
+    var N = function (v) { v = Number(v); return Number.isFinite(v) && v > 0 ? v : 0; };
+    var mx = function (p, q) { var o = {}; [O(p), O(q)].forEach(function (m) { Object.keys(m).forEach(function (k) { o[k] = Math.max(o[k] || 0, N(m[k])); }); }); return o; };
+    var or = function (p, q) { var o = {}; [O(p), O(q)].forEach(function (m) { Object.keys(m).forEach(function (k) { if (m[k]) o[k] = 1; }); }); return o; };
+    var ms = function (p, q) { var o = {}; [O(p), O(q)].forEach(function (m) { Object.keys(m).forEach(function (k) { var v = String(m[k] || ''); if (!o[k] || v > o[k]) o[k] = v; }); }); return o; };
+    var cx = N(x.earned) - N(x.spent), cy = N(y.earned) - N(y.spent);
+    var pc = cy > cx || (cy === cx && N(y.earned) > N(x.earned)) ? y : x;
+    var got = {}, used = {}, gx = O(x.got), ux = O(x.used), gy = O(y.got), uy = O(y.used);
+    Object.keys(Object.assign({}, gx, gy, ux, uy)).forEach(function (k) {
+      var lx = N(gx[k]) - N(ux[k]), ly = N(gy[k]) - N(uy[k]);
+      var useY = ly > lx || (ly === lx && N(gy[k]) > N(gx[k]));
+      got[k] = useY ? N(gy[k]) : N(gx[k]); used[k] = Math.min(useY ? N(uy[k]) : N(ux[k]), got[k]);
+    });
+    var dex = {};
+    [O(x.dex), O(y.dex)].forEach(function (m) {
+      Object.keys(m).forEach(function (k) {
+        var e = O(m[k]), c = dex[k] || { n: 0, first: 0 };
+        dex[k] = { n: Math.max(c.n, N(e.n)), first: c.first && N(e.first) ? Math.min(c.first, N(e.first)) : (c.first || N(e.first)) };
+      });
+    });
+    var newer = N(y.updated) > N(x.updated) ? y : x, older = newer === x ? y : x;
+    var pick = function (k, d) { return newer[k] != null ? newer[k] : (older[k] != null ? older[k] : d); };
+    var room = pick('room', []);
+    return JSON.stringify({
+      v: 1, earned: N(pc.earned), spent: Math.min(N(pc.spent), N(pc.earned)), got: got, used: used, dex: dex,
+      tools: or({ rod: 1, net: 1 }, or(x.tools, y.tools)), clothes: or({ shirt_yellow: 1 }, or(x.clothes, y.clothes)),
+      wear: Object.assign({ shirt: 'shirt_yellow', hat: '' }, O(pick('wear', {}))), equip: pick('equip', 'rod'),
+      house: Math.max(1, N(x.house), N(y.house)), room: Array.isArray(room) ? room : [],
+      friend: mx(x.friend, y.friend), talkDay: ms(x.talkDay, y.talkDay), giftDay: ms(x.giftDay, y.giftDay),
+      trees: mx(x.trees, y.trees), pos: pick('pos', null), intro: N(x.intro) || N(y.intro) ? 1 : 0,
+      stats: mx(x.stats, y.stats), updated: Math.max(N(x.updated), N(y.updated)),
+    });
+  }
+
   function shogiOnlineKey(a, b, ctx) {
     var d = ctx && ctx.imp ? ctx.imp : null;
     var hasImpId = d ? !!(d['shogi-rank-online-id'] || d['shogi-rank-online-id-bak']) : !!b;
@@ -310,6 +350,23 @@
         var kinds = 0, total = 0, dx = s.dex && typeof s.dex === 'object' ? s.dex : {};
         Object.keys(dx).forEach(function (k) { var n = Number(dx[k] && dx[k].n) || 0; if (n > 0) { kinds++; total += n; } });
         return ['コイン ' + coins.toLocaleString('ja-JP') + '・図鑑 ' + kinds + '種（' + total + '匹）・ステージ ' + (Math.max(1, Number(s.stageMax) || 1)) + 'まで・メダル ' + Object.keys(s.medals && typeof s.medals === 'object' ? s.medals : {}).length + '個'];
+      },
+    },
+    {
+      id: 'nakayoshi', name: 'なかよし島',
+      match: function (k) { return k.indexOf('nakayoshi-') === 0 || k.indexOf('nakayoshi_') === 0; },
+      rules: {
+        'nakayoshi-save-v1': nakayoshiSave, // コイン(多い方の組)・持ち物(残りが多い方)・図鑑/なかよし度/家(大きい方)
+        'nakayoshi-save-v1-bak': nakayoshiSave,
+        'nakayoshi-pref-v1': 'imported',
+      },
+      summary: function (d) {
+        var s = json(d['nakayoshi-save-v1'] || d['nakayoshi-save-v1-bak'] || '{}', {}) || {};
+        var coins = Math.max(0, Math.floor((Number(s.earned) || 0) - (Number(s.spent) || 0)));
+        var kinds = 0, dx = s.dex && typeof s.dex === 'object' ? s.dex : {};
+        Object.keys(dx).forEach(function (k) { if ((Number(dx[k] && dx[k].n) || 0) > 0) kinds++; });
+        var room = Array.isArray(s.room) ? s.room.length : 0;
+        return ['コイン ' + coins.toLocaleString('ja-JP') + '・図鑑 ' + kinds + '種・家具 ' + room + '個・' + ((Number(s.house) || 1) >= 2 ? 'いえ' : 'テント')];
       },
     },
   ];
