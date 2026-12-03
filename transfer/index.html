@@ -6,7 +6,7 @@
 <!--nk-autoupdate--><script>
 /* 自動更新: 新しい版が公開されたら、安全なとき（タイトル画面など・試合中でない）だけ自動で読み込み直す。記録(localStorage)には触れない。 */
 (function () {
-  var PAGE_LABEL = '2026-12-03 09:49:15';
+  var PAGE_LABEL = '2026-12-03 22:24:02';
   var URL = '/version.json', KEY = 'nkReloadFor:transfer', EVERY = 0;
   function safe() { try { return !!(!location.hash && !document.getElementById('tx-result') && !((document.getElementById('in-id') || {}).value) && !((document.getElementById('in-pin') || {}).value) && ((document.getElementById('idcard') || {}).hidden !== false) && !window.__nkTxBusy && !(document.activeElement && /^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName))); } catch (e) { return false; } }
   var busy = false;
@@ -186,7 +186,7 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
 <meta name="apple-mobile-web-app-title" content="対戦ゲーム" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
-<script defer src="../nk-deco.js?v=20261203094915" data-hat="h1"></script>
+<script defer src="../nk-deco.js?v=20261203222402" data-hat="h1"></script>
 </head>
 <body>
 <main id="transfer-app">
