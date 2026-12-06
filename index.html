@@ -54,7 +54,7 @@ document.addEventListener('click', function (e) {
     if (!a) return;
     var u = new URL(a.href, location.href);
     var path = u.pathname;
-    var isGame = path.indexOf('/shooting-online/') === 0 || path.indexOf('/househouse/') === 0 || path.indexOf('/shogi/') === 0;
+    var isGame = path.indexOf('/shooting-online/') === 0 || path.indexOf('/househouse/') === 0 || path.indexOf('/shogi/') === 0 || path.indexOf('/nekobin-bench/') === 0;
     if ((u.origin !== location.origin && u.hostname !== 'nikkukyuu-code.github.io') || !isGame || u.searchParams.get('src')) return;
     u.searchParams.set('src', 'yt'); a.href = u.href;
   } catch (err) {}
@@ -65,7 +65,7 @@ document.addEventListener('click', function (e) {
 <!--nk-autoupdate--><script>
 /* 自動更新: 新しい版が公開されたら、安全なとき（タイトル画面など・試合中でない）だけ自動で読み込み直す。記録(localStorage)には触れない。 */
 (function () {
-  var PAGE_LABEL = '2026-12-04 01:27:03';
+  var PAGE_LABEL = '2026-12-06 16:34:44';
   var URL = '/version.json', KEY = 'nkReloadFor:portal-top', EVERY = 0;
   function safe() { try { return !!(true); } catch (e) { return false; } }
   var busy = false;
@@ -89,10 +89,10 @@ document.addEventListener('click', function (e) {
 </script><!--/nk-autoupdate-->
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>nikkukyuu-code — カジュアルなネット対戦ゲーム</title>
-<meta name="description" content="ネット対戦をカジュアルに楽しめるブラウザゲームを公開しているサイトです。スペーストリックバトル、7GET将棋、トリックハウスバトルなど。" />
+<meta name="description" content="ネット対戦をカジュアルに楽しめるブラウザゲームを公開しているサイトです。スペーストリックバトル、7GET将棋、トリックハウスバトル、ねこ瓶ベンチなど。" />
 <link rel="canonical" href="https://nikkukyuu-code.github.io/" />
 <meta property="og:title" content="nikkukyuu-code — カジュアルなネット対戦ゲーム" />
-<meta property="og:description" content="スペーストリックバトルなど、無料のブラウザオンライン対戦ゲームを公開しています。" />
+<meta property="og:description" content="スペーストリックバトル、ねこ瓶ベンチなど、無料のブラウザゲームを公開しています。" />
 <meta property="og:url" content="https://nikkukyuu-code.github.io/" />
 <meta property="og:type" content="website" />
 <meta property="og:locale" content="ja_JP" />
@@ -237,6 +237,7 @@ document.addEventListener('click', function (e) {
   .card[data-game="space"] { --accent-local: var(--cyan); }
   .card[data-game="shogi"] { --accent-local: var(--gold); }
   .card[data-game="house"] { --accent-local: var(--green); }
+  .card[data-game="nekobin"] { --accent-local: #ff9a4a; }
 
   .card-body {
     display: grid;
@@ -313,6 +314,11 @@ document.addEventListener('click', function (e) {
     background: linear-gradient(135deg, #2f9a5f, var(--green));
     color: #06140c;
     box-shadow: 0 8px 22px rgba(125, 222, 160, 0.28);
+  }
+  .card[data-game="nekobin"] a.play {
+    background: linear-gradient(135deg, #e8782a, #ff9a4a);
+    color: #2a1408;
+    box-shadow: 0 8px 22px rgba(255, 138, 61, 0.28);
   }
   .save-jump { display: block; margin: 10px 0 14px; padding: 12px 14px; border-radius: 14px; text-align: center; font-weight: 900; font-size: 1.02rem; color: #ffd24a; text-decoration: none; background: rgba(255, 180, 40, 0.12); border: 2px solid #ffb020; box-shadow: 0 0 14px rgba(255, 176, 32, 0.28); letter-spacing: 0.02em; }
   .nw-who { font-size: 0.88em; } .nw-who b { display: inline-block; font-weight: inherit; }
@@ -562,6 +568,16 @@ document.addEventListener('click', function (e) {
           <a class="play" href="https://nikkukyuu-code.github.io/shogi/game/" aria-label="7GET将棋を遊ぶ">遊ぶ</a>
         </div>
       </article>
+
+<article class="card" data-game="nekobin">
+        <div class="card-body">
+          <h3><a class="card-title-link" href="https://nikkukyuu-code.github.io/nekobin-bench/game/">ねこ瓶ベンチ</a> <span class="visit-count" data-visit="nekobin" aria-live="polite"></span></h3>
+          <p class="blurb">1000種類のねこを瓶に注ぐ3D物理ベンチマークです。制限時間60秒で、瓶に入ったねこの数を競います。端末の処理が速いほどたくさん注げます。モバイル版とPC版があります。</p>
+          <a class="play" href="https://nikkukyuu-code.github.io/nekobin-bench/game/" aria-label="ねこ瓶ベンチを遊ぶ">遊ぶ</a>
+        </div>
+      </article>
+    
+
     
     </div>
     <section class="save-notice" id="save-notice" role="note" aria-label="記録の保存と引き継ぎについて">
@@ -588,7 +604,7 @@ document.addEventListener('click', function (e) {
     <a href="mailto:nikkukyuu@gmail.com">お問い合わせ</a>
     ·
     <a href="https://freegame-mugen.jp/cms/mt-cp.cgi?__mode=view&amp;blog_id=1&amp;id=13413" target="_blank" rel="noopener">フリーゲーム夢現</a>
-    <p class="site-meta"><span class="ver-pre" style="white-space:nowrap">バージョン <span id="site-version">2026-12-04 01:27:03</span></span><span class="meta-sep">·</span><span id="site-visits" aria-live="polite">アクセス …</span></p>
+    <p class="site-meta"><span class="ver-pre" style="white-space:nowrap">バージョン <span id="site-version">2026-12-06 16:34:44</span></span><span class="meta-sep">·</span><span id="site-visits" aria-live="polite">アクセス …</span></p>
   </footer>
 
 <script>
@@ -596,7 +612,8 @@ document.addEventListener('click', function (e) {
   var ENDPOINTS = {
     space: "https://abacus.jasoncameron.dev/get/nikkukyuu/shooting-online",
     house: "https://abacus.jasoncameron.dev/get/nikkukyuu/househouse",
-    shogi: "https://abacus.jasoncameron.dev/get/nikkukyuu/shogi"
+    shogi: "https://abacus.jasoncameron.dev/get/nikkukyuu/shogi",
+    nekobin: "https://abacus.jasoncameron.dev/get/nikkukyuu/nekobin-bench"
   };
   var STORAGE_PREFIX = "hub_visitLast_";
 
